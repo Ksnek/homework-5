@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+
+generateSchedule(2025, 1);
+
+/**
+ * Генератор расписания
+ */
+function generateSchedule(int $year, int $month): void
+{
+    $date = new DateTime("$year-$month-01");
+
+    $monthName = $date->format('F Y');
+    $daysInMonth = (int)$date->format('t');
+
+    echo PHP_EOL . "Расписание на: $monthName" . PHP_EOL;
+    echo str_repeat('-', 30) . PHP_EOL;
+
+    $cycleDay = 0; // 0 — рабочий, 1-2 — выходные
+
+    for ($day = 1; $day <= $daysInMonth; $day++) {
+
+        $currentDate = new DateTime("$year-$month-$day");
+        $weekDay = (int)$currentDate->format('N'); // 1..7 (пн..вс)
+
+        $isWorkingDay = ($cycleDay === 0);
+
+        if ($isWorkingDay && $weekDay >= 6) {
+            $currentDate->modify('next monday');
+            $day = (int)$currentDate->format('j');
+            $cycleDay = 0;
+            $weekDay = 1;
+        }
+
+        $mark = $isWorkingDay ? '+' : ' ';
+        $dayName = $currentDate->format('D');
+
+        echo sprintf(
+            "%2d (%s) %s\n",
+            $day,
+            $dayName,
+            $mark
+        );
+
+        $cycleDay = ($cycleDay + 1) % 3;
+    }
+
+    echo PHP_EOL;
+}
